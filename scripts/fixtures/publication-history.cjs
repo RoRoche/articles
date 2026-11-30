@@ -1,4 +1,5 @@
 const { execFileSync } = require('node:child_process');
+const { createHash } = require('node:crypto');
 const { mkdtempSync, mkdirSync, rmSync, writeFileSync } = require('node:fs');
 const { tmpdir } = require('node:os');
 const { join } = require('node:path');
@@ -30,10 +31,30 @@ function createPublicationHistory(t) {
   commit('publish and edit');
   writePost('undated', 'status: published\npublished_at: 2026-12-02');
   writePost('new', 'status: published\npublished_at: 2026-12-03');
+  writePost('nested/article', 'status: published\npublished_at: 2026-12-04');
   writePost('.hidden', 'status: published\npublished_at: 2026-12-03');
+  writePost('vendor', 'status: published\npublished_at: 2026-12-03');
+  writePost('node_modules', 'status: published\npublished_at: 2026-12-03');
+  writeFileSync(join(cwd, 'other.md'), post('status: published\npublished_at: 2026-12-03'));
   const after = commit('add date and new post');
 
-  return { cwd, writePost, commit, before, after };
+  function revisionWithSameTree(predicate) {
+    const tree = git('rev-parse', `${after}^{tree}`);
+    for (let nonce = 0; ; nonce++) {
+      const content = `tree ${tree}\nauthor Test <test@example.com> 0 +0000\n` +
+        `committer Test <test@example.com> 0 +0000\n\nfixture ${nonce}\n`;
+      const object = Buffer.from(content);
+      const header = Buffer.from(`commit ${object.length}\0`);
+      const hash = createHash('sha1').update(header).update(object).digest('hex');
+      if (predicate(hash)) {
+        return execFileSync('git', ['hash-object', '-t', 'commit', '-w', '--stdin'], {
+          cwd, encoding: 'utf8', input: content,
+        }).trim();
+      }
+    }
+  }
+
+  return { cwd, writePost, commit, before, after, revisionWithSameTree };
 }
 
 module.exports = { createPublicationHistory };

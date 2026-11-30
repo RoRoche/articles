@@ -8,6 +8,7 @@ const publicationCases = [
   { name: 'explicit draft', source: post('status: published\ndraft: true\npublished_at: 2026-12-01'), expected: false },
   { name: 'quoted date', source: post('status: published\npublished_at: "2026.12.01"'), expected: true },
   { name: 'YAML date', source: post('status: published\npublished_at: 2026-12-01'), expected: true },
+  { name: 'numeric date', source: post('status: published\npublished_at: 12345'), expected: false },
   { name: 'invalid date', source: post(invalidDateMetadata), expected: false },
 ];
 
