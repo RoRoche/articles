@@ -3,9 +3,11 @@
   "scripts": {
     "lint": "npm run lint:prose && npm run lint:markdown",
     "lint:markdown": "markdownlint-cli2 \"**/*.md\"",
-    "lint:prose": "textlint \"**/*.md\""
+    "lint:prose": "textlint \"**/*.md\"",
+    "test": "node --test scripts/*.test.cjs"
   },
   "devDependencies": {
+    "gray-matter": "^4.0.3",
     "markdownlint-cli2": "^0.24.0",
     "textlint": "^15.8.0",
     "textlint-rule-common-misspellings": "^1.0.1",
