@@ -11,3 +11,8 @@ repos:
         entry: ./node_modules/.bin/markdownlint-cli2
         language: system
         files: \.md$
+      - id: post-metadata
+        name: Validate article metadata
+        entry: node scripts/validate-post.cjs
+        language: system
+        files: (^|/)post\.md$

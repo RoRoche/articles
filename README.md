@@ -38,7 +38,7 @@ Install the JavaScript tooling:
 npm ci
 ```
 
-Run both validators:
+Run the validators:
 
 ```sh
 npm run lint
@@ -52,9 +52,16 @@ Or run them separately:
 ```sh
 npm run lint:prose
 npm run lint:markdown
+npm run lint:metadata
 ```
 
-The pre-commit configuration runs both validators when Markdown files change.
+Each `post.md` must have a `status` of `draft` or `published` and a
+`published_at` field. Dates must be real calendar dates in `yyyy.MM.dd` format
+(for example, `"2026.12.01"`). A draft may use `published_at: null`; a
+published article must have a date.
+
+The pre-commit configuration validates Markdown and checks metadata for staged
+`post.md` files.
 To enable the hooks in a Git clone, install [pre-commit](https://pre-commit.com/)
 and run:
 
@@ -62,8 +69,19 @@ and run:
 pre-commit install
 ```
 
-GitHub Actions runs the same npm lint scripts on pushes and pull requests.
-Dependabot checks npm dependencies and GitHub Actions for updates weekly.
+Run the publication tests and mutation testing locally:
+
+```sh
+npm test
+npm run test:mutation
+```
+
+Stryker mutates `scripts/publication.cjs` and runs the tests against each
+mutation. The mutation job fails below a 95% mutation score. Its HTML report
+is written locally to `reports/mutation/mutation.html`. Mutation testing runs
+in a separate GitHub Actions job on pushes and pull requests, alongside lint
+and tests. Dependabot checks npm dependencies and GitHub Actions for updates
+weekly.
 
 ## Publish to the website
 
