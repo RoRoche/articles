@@ -7,8 +7,8 @@ category: software-engineering
 slug: why-quality-makes-you-faster
 image: header.png
 published_at: "2026.12.01"
-dev_to_url: null
-medium_com_url: null
+dev_to_url: https://dev.to/roroche/why-quality-makes-you-faster-4m0k
+medium_com_url: https://medium.com/@romain.rochegude/why-quality-makes-you-faster-romain-rochegude-f0873e978cfd
 ---
 
 > "The only way to go fast, is to go well."
