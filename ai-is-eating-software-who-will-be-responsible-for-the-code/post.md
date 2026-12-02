@@ -79,7 +79,7 @@ The difference is who decided that the result was good.
 **The accountable engineer is the one who makes that call, can explain it, and answers for it, including when something breaks at 3 a.m.**
 
 Keeping that role requires keeping your skills.
-Research from Microsoft Research and Carnegie Mellon suggests that the more confident people are in their own skills, the more they verify what AI produces.
+[Research from Microsoft Research and Carnegie Mellon](https://darwinonline.github.io/en/blog/whos-flying-the-plane) suggests that the more confident people are in their own skills, the more they verify what AI produces.
 Anthropic found that developers who delegate everything learn less than those who ask the AI to explain.
 
 ## Rules before the tool
