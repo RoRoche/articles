@@ -91,7 +91,7 @@ A useful foundation is a knowledge base of best practices, patterns, security ru
 It gives both AI and engineers a shared reference.
 
 Then come quality gates.
-I covered the classic ones (linters, tests, mutation testing, static analysis) in [Why Quality Makes You Faster](https://dev.to/roroche/why-quality-makes-you-faster-4m0k).
+I covered the classic ones (linters, tests, mutation testing, static analysis) in [Why Quality Makes You Faster](https://roroche.github.io/articles/why-quality-makes-you-faster/).
 What changes when an agent writes the code:
 
 - Don't let it write both the code and its tests without a human check: review the tests before the code.
