@@ -13,97 +13,81 @@ medium_com_url: null
 
 ## From "Software is eating the world" to "AI is eating software"
 
-In August 2011, Marc Andreessen wrote an article in the *Wall Street Journal* titled "Software is eating the world."
+In 2011, Marc Andreessen wrote that [software is eating the world](https://a16z.com/why-software-is-eating-the-world/). In 2026, AI is eating software.
 
-Andreessen is a Silicon Valley entrepreneur and investor, and a co-founder of Netscape.
+AI no longer just assists developers. It can generate, test, analyze, refactor, and help maintain software. If it can write code for us, why would companies still need engineers?
 
-He argued that software was becoming central to every industry, transforming fields from music and retail to finance, healthcare, and education.
+Because delegating a task is not delegating its outcome. Let's see why with a scenario.
 
-He pointed to examples such as:
-
-- Netflix replacing traditional video rental stores,
-- Amazon reshaping retail,
-- Uber disrupting transportation.
-
-The phrase captures how **technology companies, especially software companies, are coming to dominate the global economy**. Software has become a major driver of innovation, growth, and disruption across nearly every sector.
-
-Why does this matter?
-
-- **Digital transformation:** Companies must adapt or risk falling behind.
-- **Competitiveness:** Software enables unmatched scale and efficiency.
-- **Faster innovation:** Shorter development cycles make it easier to adapt.
-
-Today, a new idea is taking hold: "AI is eating software."
-AI no longer just assists developers. It can generate, test, analyze, refactor, and help maintain software. Generative AI tools such as ChatGPT, GitHub Copilot, and Claude Code help developers produce code faster and at lower cost.
-If AI can write code for us, why would companies still need engineers?
-
-The answer is simple: **you are responsible for what AI builds.**
-
-## If something breaks, who is responsible for the code?
-
-This is where software engineering begins.
-
-By 2030, what will be the most important skill for a software engineer?
-
-- Writing code quickly
-- Guiding an AI
-- Designing a sound architecture
-- Ensuring quality and reliability
-- I don't know yet
-
-The goal is to show why an engineer's value goes beyond writing code.
-
-No single answer is right. Architecture, quality, business understanding, and the ability to work with AI all matter.
-
-Consider this scenario:
+## The bank transfer that ran twice
 
 > We work for a bank and ask an AI to build a bank transfer service. It generates 2,000 lines of code in minutes. The project compiles, and all the tests it wrote pass.
 >
 > We deploy the service to production.
 >
 > The next day, some transfers are processed twice.
->
-> Who is responsible: the AI, us, or our company?
 
-This raises a few questions:
+Let's investigate, starting with the most uncomfortable question.
 
-- Why didn't the tests catch the problem?
-- How can we prevent the same transaction from running twice?
-- How do we design a system that can withstand failures?
-- How can we tell whether generated code is maintainable?
-- How do we stop the problem from happening again?
+### Why didn't the tests catch it?
 
-These are questions of software architecture and quality.
+The AI wrote the code **and** the tests that validate it. When a test failed, it could fix either one. A green build then only proves that the code agrees with its own author's assumptions. If the AI never thought about duplicate transfers, no test checks for them.
+
+Two things break this loop:
+
+- **Acceptance criteria written by a human**, before generation. For example, in Gherkin: *given a transfer request already processed, when the same request is received again, then no second transfer is made.*
+- **Mutation testing**, which changes the code on purpose and checks that the tests notice. Tests that pass no matter what are tests that protect nothing.
+
+### What was the real bug?
+
+Duplicate transfers are an idempotence problem. Networks fail, clients retry, messages are delivered twice. A sound design attaches an **idempotency key** to each transfer request and refuses to process the same key twice.
+
+An engineer who thinks about failures and retries asks this question before writing the first line. An AI that is not asked will not necessarily raise it, and will happily deliver code that looks complete.
+
+### Who is responsible?
+
+Not the AI: it cannot answer for anything. The one who is responsible is whoever decided the service was good enough to ship. That's us, and through us, our company.
+
+## Doing is not answering for
 
 I think of engineering skills in three levels:
 
-- **Level 1 — Producing code:** Know a language, write algorithms, and implement features. AI can greatly reduce the effort required for some of this work.
-- **Level 2 — Designing software:** Structure a system, manage dependencies and complexity, plan for change, and make sound trade-offs.
-- **Level 3 — Taking responsibility for quality:** Define requirements, verify expected behavior, identify risks, justify decisions, and build confidence appropriate to the stakes.
+- **Level 1: producing code.** Know a language, write algorithms, implement features.
+- **Level 2: designing software.** Structure a system, manage dependencies and complexity, make sound trade-offs.
+- **Level 3: taking responsibility for quality.** Define requirements, verify expected behavior, identify risks, justify decisions.
 
-AI already contributes at all three levels. Architecture and quality are not uniquely human activities.
+AI already contributes at all three levels, architecture and quality included. So what remains human is not *doing*, it is *being accountable*.
 
-But delegating work to AI does not transfer responsibility for the result. Engineers and their organizations still need to define expectations, evaluate the output, and stand behind it.
+From the outside, you cannot tell a developer who lets the AI do the work from one who frames it. Same tool, same screen. The difference is who decided that the result was good. **The accountable engineer is the one who makes that call, can explain it, and answers for it, including when something breaks at 3 a.m.**
 
-## Knowledge bases and quality gates: an engineer's responsibility
+Keeping that role requires keeping your skills. Research from Microsoft Research and Carnegie Mellon suggests that the more confident people are in their own skills, the more they verify what AI produces. Anthropic found that developers who delegate everything learn less than those who ask the AI to explain.
 
-In spec-driven development, AI generates code from a specification. Engineers must be able to define and validate that specification, then check that the generated code meets its requirements.
+## Rules before the tool
 
-A useful foundation is a knowledge base that brings together best practices, patterns, security rules, and business requirements. Keep it up to date and make it accessible to the whole team. Its contents can live in version-controlled text formats such as Markdown and Gherkin. This gives both AI and engineers a shared reference for the project's standards and requirements.
+In [spec-driven development](https://github.com/github/spec-kit), you write a specification first, and the AI generates code from it. Engineers must be able to define and validate that specification, then check that the result meets it.
 
-Quality gates are also essential. These checkpoints verify that code meets agreed standards before it is integrated into a project. Static analysis, automated tests, and code reviews can catch problems early and reduce the risk of introducing bugs or vulnerabilities.
+A useful foundation is a knowledge base of best practices, patterns, security rules, and business requirements, kept in version-controlled formats such as Markdown and Gherkin. It gives both AI and engineers a shared reference.
 
-In recent projects where I used AI agents, I consistently relied on tools such as:
+Then come quality gates. I covered the classic ones (linters, tests, mutation testing, static analysis) in [Why Quality Makes You Faster](https://dev.to/roroche/why-quality-makes-you-faster-4m0k). What changes when an agent writes the code:
 
-- Linters and formatters to keep code consistent and readable.
-- Unit and integration tests to verify expected behavior.
-- Mutation testing to check whether existing tests catch unintended changes.
-- Static analysis to find vulnerabilities and poor practices.
-- Renovate to keep dependencies up to date and secure.
-- Visual regression tests, when appropriate, to ensure the interface stays consistent after changes.
+- Don't let it write both the code and its tests without a human check: review the tests before the code.
+- Keep acceptance criteria written by a human.
+- Restrict what the agent is allowed to modify.
+- Describe what you expect in a machine-checkable format.
+
+### A real case: my reports factory
+
+I build a "reports factory" where AI agents help produce HTML reports. Two safeguards proved decisive:
+
+- **HTML checks and Playwright tests** that verify the pages render correctly in browsers. They stopped invalid content from being shared.
+- **JSON schemas.** Each report describes its content as JSON embedded in the HTML. The schema guarantees that whatever the AI produces follows the format my management expects, whatever the agent "thinks" is fine.
+
+In both cases, the AI did the work, but the gates, defined by me beforehand, decided whether it was good.
 
 ## Final thoughts
 
-Writing code is becoming cheaper. Ensuring its quality and reliability still takes sustained effort. AI can speed up production, but it cannot take an engineer's responsibility away.
+Writing code is becoming cheaper. Answering for it is not. AI can speed up production, but it cannot take an engineer's accountability away.
 
-Engineers must continue to build strong skills in software architecture, quality, and accountability. That is how we make sure AI-generated code is reliable and meets the project's needs.
+Engineers must keep building strong skills in architecture and quality. That is how we stay able to say "this is good" and mean it.
+
+One last thing: this article was written with Copilot's help, and I answer for every sentence.
