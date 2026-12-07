@@ -118,4 +118,7 @@ AI can speed up production, but it cannot take an engineer's accountability away
 Engineers must keep building strong skills in architecture and quality.
 That is how we stay able to say "this is good" and mean it.
 
+The [No AI Slop manifesto](https://gist.github.com/dexhorthy/4cc96f01be5b1208519e75dad250a948) says the same thing.
+It was written by the speakers and attendees of AIE Code Summit 2026: *"We own the intent, taste, and consequences of what we ship, however much AI helps us make it."*
+
 One last thing: this article was written with Copilot's help, and I answer for every sentence.
