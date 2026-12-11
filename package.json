@@ -11,7 +11,7 @@
   "devDependencies": {
     "@stryker-mutator/core": "^10.1.1",
     "gray-matter": "^4.0.3",
-    "markdownlint-cli2": "^0.24.0",
+    "markdownlint-cli2": "^0.24.2",
     "textlint": "^15.8.0",
     "textlint-rule-common-misspellings": "^1.0.1",
     "textlint-rule-sentence-length": "^5.2.1",
