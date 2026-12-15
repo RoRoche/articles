@@ -2,11 +2,11 @@
 title: "AI Is Eating Software. Who Will Be Responsible for the Code?"
 description: "Exploring the implications of AI-generated code on software ownership and accountability."
 tags: ["Software Development", "Software Engineering", "AI", "Ownership", "Accountability"]
-status: draft
+status: published
 category: ai
 slug: ai-is-eating-software-who-will-be-responsible-for-the-code
 image: header.png
-published_at: null
+published_at: "2026.12.15"
 dev_to_url: null
 medium_com_url: null
 ---
