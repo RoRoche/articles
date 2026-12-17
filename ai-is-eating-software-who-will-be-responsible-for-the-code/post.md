@@ -7,8 +7,8 @@ category: ai
 slug: ai-is-eating-software-who-will-be-responsible-for-the-code
 image: header.png
 published_at: "2026.12.15"
-dev_to_url: null
-medium_com_url: null
+dev_to_url: https://dev.to/roroche/ai-is-eating-software-who-will-be-responsible-for-the-code-4jgb
+medium_com_url: https://medium.com/@romain.rochegude/ai-is-eating-software-who-will-be-responsible-for-the-code-romain-rochegude-197e0056d701
 ---
 
 ## From "Software is eating the world" to "AI is eating software"
