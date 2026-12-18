@@ -170,6 +170,212 @@ The tests stayed green and the coverage stayed at 100%, but the mutant died.
 Coverage was not wrong.
 It was answering a different question.
 
+## Which test cases to write? Think ZOMBIES
+
+A surviving mutant tells you that a case is missing, but not how to find the others before the tool does.
+I use a checklist for that: **ZOMBIES**, popularized by James Grenning in [TDD Guided by ZOMBIES](https://blog.wingman-sw.com/tdd-guided-by-zombies).
+It helps choose the next test, and it pushes you toward the cases that matter:
+
+- **Z**ero: the empty or neutral case;
+- **O**ne: a single element;
+- **M**any: several elements;
+- **B**oundary behaviors: the edges of each rule;
+- **I**nterface definition: how the object reads from the caller's side;
+- **E**xercise exceptional behavior: invalid input and failures;
+- **S**imple scenarios, simple solutions: start with the simplest case, and write the simplest code that passes.
+
+Take an order that applies a shipping fee, unless it is empty or worth at least 50:
+
+```java
+final class Order {
+
+    private final List<Integer> prices;
+
+    Order(final Integer... prices) {
+        if (Arrays.stream(prices).anyMatch(price -> price < 0)) {
+            throw new IllegalArgumentException("A price cannot be negative");
+        }
+        this.prices = List.of(prices);
+    }
+
+    int total() {
+        return this.prices.stream().mapToInt(Integer::intValue).sum();
+    }
+
+    int shipping() {
+        final int fee;
+        if (this.prices.isEmpty() || this.total() >= 50) {
+            fee = 0;
+        } else {
+            fee = 5;
+        }
+        return fee;
+    }
+}
+```
+
+A single happy-path test already executes most of these lines, and coverage looks good.
+ZOMBIES gives a method to go further, one letter at a time.
+
+For readable assertions, I assume that we wrote two custom Hamcrest matchers, `HasTotal` and `HasShipping`:
+
+```java
+final class HasTotal extends TypeSafeDiagnosingMatcher<Order> {
+
+    private final int expected;
+
+    private HasTotal(final int expected) {
+        this.expected = expected;
+    }
+
+    static Matcher<Order> hasTotal(final int expected) {
+        return new HasTotal(expected);
+    }
+
+    @Override
+    public void describeTo(final Description description) {
+        description.appendText("an order with a total of ").appendValue(this.expected);
+    }
+
+    @Override
+    protected boolean matchesSafely(final Order order, final Description mismatch) {
+        final int actual = order.total();
+        final boolean matches = actual == this.expected;
+        if (!matches) {
+            mismatch.appendText("the total was ").appendValue(actual);
+        }
+        return matches;
+    }
+}
+```
+
+`HasShipping` has the same shape, with a `hasShipping` factory, and calls `order.shipping()`.
+Like Hamcrest's own matchers, each one exposes a static factory method, so that the tests read as a sentence and stay consistent with `is` or `allOf`.
+Writing matchers for your own domain objects is a good practice: they build a small test DSL dedicated to your business logic.
+The tests then talk about totals and shipping instead of integers, they can be combined with `allOf`, and a failure reads as a sentence.
+I covered this approach in my talk [Your Java tests deserve better than `assertEquals()` 🧪](https://www.lavajug.org/2026/12/10/du-java.html) (in French).
+
+With these matchers, the tests become:
+
+```java
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.allOf;
+import static org.hamcrest.Matchers.hasProperty;
+import static org.hamcrest.Matchers.instanceOf;
+import static org.hamcrest.Matchers.is;
+import static com.example.HasShipping.hasShipping;
+import static com.example.HasTotal.hasTotal;
+
+final class OrderTest {
+
+    @Test
+    void zeroItemsCostNothing() {
+        // Arrange
+        final Order order = new Order();
+        // Act and Assert
+        assertThat(
+            "An empty order has no total and no shipping",
+            order,
+            allOf(
+                hasTotal(0),
+                hasShipping(0)
+            )
+        );
+    }
+
+    @Test
+    void oneItemBelowThresholdPaysShipping() {
+        // Arrange
+        final Order order = new Order(10);
+        // Act and Assert
+        assertThat(
+            "The total is the item price, and the shipping fee applies",
+            order,
+            allOf(
+                hasTotal(10),
+                hasShipping(5)
+            )
+        );
+    }
+
+    @Test
+    void manyItemsAreSummed() {
+        // Arrange
+        final Order order = new Order(10, 20, 30);
+        // Act and Assert
+        assertThat(
+            "The total sums all the prices",
+            order,
+            hasTotal(60)
+        );
+    }
+
+    @Test
+    void justBelowThresholdPaysShipping() {
+        // Arrange
+        final Order order = new Order(49);
+        // Act and Assert
+        assertThat(
+            "Shipping applies below the threshold",
+            order,
+            hasShipping(5)
+        );
+    }
+
+    @Test
+    void exactlyAtThresholdShipsForFree() {
+        // Arrange
+        final Order order = new Order(50);
+        // Act and Assert
+        assertThat(
+            "Shipping is free at the threshold",
+            order,
+            hasShipping(0)
+        );
+    }
+
+    @Test
+    void negativePriceIsRejected() {
+        // Arrange
+        final Executable creation = () -> new Order(-1);
+        // Act
+        final Throwable error = Assertions.assertThrows(Throwable.class, creation);
+        // Assert
+        assertThat(
+            "A negative price is rejected with an explicit message",
+            error,
+            allOf(
+                instanceOf(IllegalArgumentException.class),
+                hasProperty(
+                    "message",
+                    is("A price cannot be negative")
+                )
+            )
+        );
+    }
+}
+```
+
+Each letter corresponds to mutants that the happy path would let survive:
+
+| Letter | Test | Mutant it kills |
+| --- | --- | --- |
+| Zero | `zeroItemsCostNothing` | removing the `isEmpty()` condition, or returning a fee for an empty order |
+| One | `oneItemBelowThresholdPaysShipping` | replacing the fee `5` with `0`, or inverting the threshold condition |
+| Many | `manyItemsAreSummed` | replacing the sum with the first element or with a constant |
+| Boundary | `exactlyAtThresholdShipsForFree` and `justBelowThresholdPaysShipping` | changing `>=` to `>` or to `<`, which no mid-range value can detect |
+| Exceptional | `negativePriceIsRejected` | removing the validation, or replacing the thrown exception |
+
+The interface letter works differently.
+Every test uses only the public methods, the way a caller would, so the tests describe the contract rather than the implementation.
+Writing them first is also the cheapest moment to notice that an API is awkward.
+
+The last letter is a reminder about order: start with the zero case and a trivial implementation, then let each new test force the code to grow.
+You end up with the cases that matter, not with a test per line.
+
+ZOMBIES does not replace mutation testing.
+It is a way to write the right tests up front, and mutation testing is how you check that you did.
+
 ## The mutation score is a signal, not a target
 
 Aiming for 100% is virtuous.
