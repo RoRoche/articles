@@ -9,7 +9,7 @@
     "test:mutation": "stryker run"
   },
   "devDependencies": {
-    "@stryker-mutator/core": "^10.1.1",
+    "@stryker-mutator/core": "^10.2.0",
     "gray-matter": "^4.0.3",
     "markdownlint-cli2": "^0.24.2",
     "textlint": "^15.8.0",
